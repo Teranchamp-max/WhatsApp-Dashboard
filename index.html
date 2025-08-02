@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>WhatsApp Bot Dashboard</title>
+  <style>
+    body {
+      background: #121212;
+      color: #ffffff;
+      font-family: sans-serif;
+      padding: 20px;
+    }
+    input, button, textarea {
+      background: #1e1e1e;
+      border: 1px solid #444;
+      color: #fff;
+      padding: 10px;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+    button {
+      background: #0f9d58;
+      border: none;
+      cursor: pointer;
+    }
+    #progress {
+      margin-top: 20px;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <h1>🚀 WhatsApp Bot Dashboard</h1>
+  <button onclick="generateCode()">Generate Session Code</button>
+  <input id="sessionCode" placeholder="Session Code" readonly />
+
+  <input id="group" placeholder="Enter Group Name" />
+  <textarea id="msg1" placeholder="Message 1"></textarea>
+  <textarea id="msg2" placeholder="Message 2"></textarea>
+  <textarea id="msg3" placeholder="Message 3"></textarea>
+  <button onclick="startBot()">Start Bot</button>
+
+  <div id="progress"></div>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script>
+    const socket = io('https://whatsapp-bot-2-1.onrender.com'); // your deployed backend
+
+    function generateCode() {
+      socket.emit('generate-session-code');
+    }
+
+    socket.on('session-code', (code) => {
+      document.getElementById('sessionCode').value = code;
+      appendProgress("🆔 Session Code: " + code);
+    });
+
+    socket.on('bot-linked', (msg) => {
+      appendProgress("✅ " + msg);
+    });
+
+    socket.on('bot-progress', (msg) => {
+      appendProgress(msg);
+    });
+
+    function startBot() {
+      const code = document.getElementById('sessionCode').value;
+      const groupName = document.getElementById('group').value;
+      const messages = [
+        document.getElementById('msg1').value,
+        document.getElementById('msg2').value,
+        document.getElementById('msg3').value
+      ];
+      socket.emit('start-bot', { code, groupName, messages });
+      appendProgress("🟢 Bot Started...");
+    }
+
+    function appendProgress(msg) {
+      document.getElementById('progress').innerText += msg + '\n';
+    }
+  </script>
+</body>
+</html>
